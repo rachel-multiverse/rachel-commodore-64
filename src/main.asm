@@ -61,6 +61,7 @@ start:
         jsr screen_init
 
         ; Draw the game screen layout
+        jsr draw_title
         jsr draw_game_screen
 
         ; Show "waiting" message in status area
@@ -138,6 +139,7 @@ start:
         !source "src/transport.asm"
         !source "src/rubp.asm"
         !source "src/game.asm"
+        !source "src/players.asm"
         !source "src/connect.asm"
         !source "src/loop.asm"
         !source "src/reconnect.asm"

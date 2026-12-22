@@ -144,9 +144,16 @@ check_network:
         cmp #MSG_ERROR
         beq .cn_error
 
+        cmp #MSG_PLAYER_NAME
+        beq .cn_player_name
+
         ; Unknown message - ignore
 .cn_done:
         rts
+
+.cn_player_name:
+        jsr rubp_parse_player_name
+        jmp gl_want_redraw
 
 .cn_game_state:
         jsr rubp_parse_game_state

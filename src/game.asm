@@ -532,95 +532,6 @@ txt_spades:   !text "SPADES  "
               !byte 0
 
 ; -----------------------------------------------------------------------------
-; Draw player list (rows 2-3)
-; -----------------------------------------------------------------------------
-draw_players:
-        ldy #2
-        jsr screen_clear_row
-        ldy #3
-        jsr screen_clear_row
-        ldx #0                  ; Player index
-
-.player_loop:
-        cpx #MAX_PLAYERS
-        beq .players_done
-
-        stx zp_temp4            ; Save player index
-
-        ; Check if player exists (has cards or is us)
-        lda PLAYER_COUNTS,x
-        bne .has_player
-        cpx zp_my_index
-        bne .next_player
-
-.has_player:
-        ; Calculate screen position
-        ; Row 2 for players 0-3, row 3 for 4-7
-        ; Column = (index mod 4) * 10
-        txa
-        and #$03                ; mod 4
-        asl
-        asl
-        asl                     ; * 8
-        clc
-        adc #1                  ; +1 margin
-        sta zp_temp1            ; Column
-
-        txa
-        lsr
-        lsr                     ; / 4
-        clc
-        adc #2                  ; Base row 2
-        tay                     ; Row
-
-        ldx zp_temp1
-        clc
-        jsr screen_goto
-
-        ; Check if current turn - show marker
-        ldx zp_temp4
-        cpx zp_current_turn
-        bne .not_current_turn
-        lda #'>'
-        jsr text_out
-        bne .print_player_info
-.not_current_turn:
-        lda #' '
-        jsr text_out
-
-.print_player_info:
-        ; Print "Pn:" where n is player number
-        lda #'P'
-        jsr text_out
-        ldx zp_temp4
-        txa
-        clc
-        adc #'1'                ; Player 1-8
-        jsr text_out
-        lda #':'
-        jsr text_out
-
-        ; Print card count
-        lda PLAYER_COUNTS,x
-        jsr print_digit
-
-        ; Closing marker if current turn
-        ldx zp_temp4
-        cpx zp_current_turn
-        bne .no_close_marker
-        lda #'<'
-        jsr text_out
-.no_close_marker:
-
-.next_player:
-        ldx zp_temp4
-        inx
-        jmp .player_loop
-
-.players_done:
-        rts
-
-; -----------------------------------------------------------------------------
 ; Print single digit (0-9)
 ; Input: A = number (0-99, only prints ones digit if >9)
 ; -----------------------------------------------------------------------------
@@ -654,7 +565,7 @@ print_digit:
 DECK_X          = 9
 DECK_Y          = 6
 PANEL_X         = 26
-PANEL_Y         = 5
+PANEL_Y         = 6
 PANEL_WIDTH     = 12
 
 draw_game_info:
