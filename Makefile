@@ -92,6 +92,12 @@ ui-test:
 
 .PHONY: ui-test
 
+# Read the drawn cards back out of the picture, for hands of 0 to 32.
+table-test:
+	python3 tests/table_regression.py
+
+.PHONY: table-test
+
 # Actual assembly move policy and RUBP encoders; requires local C64 ROMs.
 autoplay-test:
 	python3.13 tests/autoplay_regression.py

@@ -57,7 +57,7 @@ start:
         ; the physical user-port modem transport.
         jsr transport_init
 
-        ; Initialize screen (blue background, clear, white text)
+        ; Initialize screen (the table, clear, white text)
         jsr screen_init
 
         ; Draw the game screen layout
@@ -128,6 +128,7 @@ start:
 ; SUBROUTINES
 ; =============================================================================
 
+        !source "src/table.asm"
         !source "src/screen.asm"
         !source "src/input.asm"
         !source "src/serial.asm"

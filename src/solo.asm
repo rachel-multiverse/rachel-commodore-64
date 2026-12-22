@@ -53,7 +53,7 @@ solo_seed_from_machine:
 ; -----------------------------------------------------------------------------
 solo_ask_players:
         lda #$93                ; clear screen
-        jsr CHROUT
+        jsr text_out
         ldx #4
         ldy #10
         lda #<txt_solo_players
@@ -68,7 +68,7 @@ solo_ask_players:
         cmp #'9'                ; one past '8'
         bcs .sask_wait
         pha
-        jsr CHROUT
+        jsr text_out
         pla
         sec
         sbc #'0'

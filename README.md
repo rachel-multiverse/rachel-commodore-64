@@ -42,6 +42,7 @@ make               # Build rachel.prg
 make test          # Build and verify both real-hardware transport contracts
 make conformance   # Run RUBP codec checks under Emu198x
 make ui-test       # Check rendering, keyboard actions, Ace prompts and results
+make table-test    # Read the drawn cards back out of the picture
 make production-ui-test # Exercise the real menu and solo keyboard controls
 make solo-selftest # Play 16 complete solo games under Emu198x, 2-8 seats
 make e2e-full-game # Play a networked game against the Go server
@@ -61,6 +62,10 @@ all 52 cards are still accounted for. The card count is what catches the family
 of faults a card kernel is prone to — a draw that forgets to shrink the deck, a
 recycle that duplicates the pile — which otherwise look perfectly plausible on
 screen.
+
+The table is a hires picture: its bits sit in the RAM under the KERNAL at
+`$E000`, its colours at `$CC00`, and a copy of the ROM's letters at `$CA00`. Card
+art lives in `tools/card_art.py`, which writes `src/card_art.asm`.
 
 Runtime buffers live in free RAM at `$C100-$C3FF`; the KERNAL vectors and
 cassette workspace in page `$03` are left untouched. All 32 possible hand
