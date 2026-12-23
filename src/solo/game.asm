@@ -69,6 +69,9 @@ solo_publish:
 solo_run:
         jsr solo_seed_from_machine
         jsr solo_ask_players
+        pha
+        jsr players_cast
+        pla
         jsr sk_new_game
         jsr screen_init
         jsr draw_game_screen

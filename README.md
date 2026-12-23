@@ -66,6 +66,8 @@ screen.
 The table is a hires picture: its bits sit in the RAM under the KERNAL at
 `$E000`, its colours at `$CC00`, and a copy of the ROM's letters at `$CA00`. Card
 art lives in `tools/card_art.py`, which writes `src/card_art.asm`.
+Faces and the small lettering live in `tools/face_art.py`, which writes
+`src/face_art.asm`.
 
 Runtime buffers live in free RAM at `$C100-$C3FF`; the KERNAL vectors and
 cassette workspace in page `$03` are left untouched. All 32 possible hand
@@ -149,6 +151,7 @@ src/
   screen.asm    - PETSCII screen rendering
   input.asm     - Keyboard input handling
   game.asm      - Game state management
+  players.asm   - Faces, names and card counts
 
 build/
   rachel.prg    - Compiled C64 program

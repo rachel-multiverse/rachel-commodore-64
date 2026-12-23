@@ -33,12 +33,9 @@ assert state[23:27]==[3,6,4,6], f'valid cursor moved during replace/append: {sta
 assert state[27:30]==[0,0,0], f'empty replacement allows phantom selection: {state[27:30]}'
 def row(screen,n):
  return ''.join(chr((c&127)+64 if (c&127)<32 else c&127) for c in screen[n*40:n*40+40])
-assert row(full,0)[12:23]=='RACHEL V1.0',row(full,0)
-for seat in range(8):
- assert f'P{seat+1}:' in row(full,2+seat//4), f'missing seat {seat+1}'
-# The cards are a picture now; tests/table_regression.py reads that.
-assert 'PICK UP 8' in row(full,6),row(full,6)
-assert 'PICK UP' not in row(short,6),row(short,6)
+# The players and cards are a picture now; tests/table_regression.py reads that.
+assert 'PICK UP 8' in row(full,7),row(full,7)
+assert 'PICK UP' not in row(short,7),row(short,7)
 assert '18 LEFT' in row(full,13),row(full,13)
 assert 'YOU FINISHED LAST' in row(last,14),row(last,14)
 assert 'YOU WENT OUT' in row(out,14),row(out,14)

@@ -245,6 +245,12 @@ wait_for_game:
         cmp #MSG_WELCOME
         beq .wfg_welcome
 
+        ; The host says who everyone is before the deal.
+        cmp #MSG_PLAYER_NAME
+        bne +
+        jsr rubp_parse_player_name
+        jmp .wfg_loop
++
         ; GAME_START?
         cmp #MSG_GAME_START
         beq .wfg_game_start
