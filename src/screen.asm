@@ -1,7 +1,7 @@
 ; =============================================================================
 ; SCREEN MODULE - CODE
 ; =============================================================================
-; PETSCII screen rendering utilities for 40x25 text mode
+; Text and layout. The picture itself is drawn by table.asm.
 ;
 ; NOTE: This file contains executable code.
 ; Include AFTER the program counter is set (after * = $0810)
@@ -11,17 +11,13 @@
 ; SCREEN SUBROUTINES
 ; =============================================================================
 
-; Initialize screen with blue background
-; Sets border, background, and clears screen
+; Show an empty table
 screen_init:
-        ; Set border and background to blue
-        lda #COL_BLUE
-        sta $d020               ; Border
-        sta $d021               ; Background
+        jsr table_init
 
-        ; Clear screen (PETSCII $93)
+        ; Clear the words as well (PETSCII $93)
         lda #$93
-        jsr CHROUT
+        jsr text_out
 
         ; Set text color to white
         lda #COL_WHITE
@@ -39,7 +35,7 @@ screen_print:
 -
         lda (zp_ptr1),y
         beq +
-        jsr CHROUT
+        jsr text_out
         iny
         bne -
 +
@@ -94,26 +90,6 @@ screen_clear_row:
         rts
 
 ; -----------------------------------------------------------------------------
-; Draw horizontal line
-; Input: X = start column, Y = row, A = length
-; Clobbers: A, X, Y, zp_temp1, zp_temp2
-; -----------------------------------------------------------------------------
-screen_hline:
-        stx zp_temp1            ; Save start X
-        sta zp_temp2            ; Save length
-
-        clc
-        jsr screen_goto                ; Position cursor
-
-        ldx zp_temp2            ; Get length
-        lda #$60                ; PETSCII horizontal line character
--
-        jsr CHROUT
-        dex
-        bne -
-        rts
-
-; -----------------------------------------------------------------------------
 ; Set text color
 ; Input: A = color (0-15)
 ; Clobbers: nothing
@@ -130,7 +106,7 @@ screen_set_color:
 screen_repeat_char:
         stx zp_temp1
 -
-        jsr CHROUT
+        jsr text_out
         dec zp_temp1
         bne -
         rts
@@ -152,7 +128,7 @@ draw_title:
 -
         lda txt_title,x
         beq +
-        jsr CHROUT
+        jsr text_out
         inx
         bne -
 +
@@ -163,81 +139,18 @@ txt_title:
         !byte 0
 
 ; -----------------------------------------------------------------------------
-; Draw the main game frame
-; Uses PETSCII box drawing characters
-; -----------------------------------------------------------------------------
-draw_frame:
-        ; Row 1: Top border (below title)
-        ldx #0
-        ldy #1
-        lda #39
-        jsr screen_hline
-
-        ; Row 4: Below player list
-        ldx #0
-        ldy #4
-        lda #39
-        jsr screen_hline
-
-        ; Row 11: Below discard area
-        ldx #0
-        ldy #11
-        lda #39
-        jsr screen_hline
-
-        ; Row 19: Below hand area
-        ldx #0
-        ldy #19
-        lda #39
-        jsr screen_hline
-
-        ; Row 22: Above status line
-        ldx #0
-        ldy #22
-        lda #39
-        jsr screen_hline
-
-        rts
-
-; -----------------------------------------------------------------------------
-; Draw the complete game screen (title + frame + labels)
+; Draw the parts of the table that stay put: the title and the keys
 ; -----------------------------------------------------------------------------
 draw_game_screen:
         jsr draw_title
-        jsr draw_frame
 
-        ; "Your hand:" label at row 12
         ldx #1
-        ldy #12
-        clc
-        jsr screen_goto
-        ldx #0
--
-        lda txt_your_hand,x
-        beq +
-        jsr CHROUT
-        inx
-        bne -
-+
-
-        ; Controls hint at row 20
-        ldx #1
-        ldy #20
-        clc
-        jsr screen_goto
-        ldx #0
--
-        lda txt_controls,x
-        beq +
-        jsr CHROUT
-        inx
-        bne -
-+
-        rts
-
-txt_your_hand:
-        !text "YOUR HAND:"
-        !byte 0
+        ldy #BAR_ROW
+        lda #<txt_controls
+        sta zp_ptr1
+        lda #>txt_controls
+        sta zp_ptr1+1
+        jmp screen_print_at
 
 txt_controls:
         !raw "<-> MOVE  SPACE SELECT  P PLAY  D DRAW"

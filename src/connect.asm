@@ -44,7 +44,7 @@ input_ip_address:
 
         ; Show cursor
         lda #$A0                ; Reverse space (cursor)
-        jsr CHROUT
+        jsr text_out
 
 .input_loop:
         jsr GETIN
@@ -76,15 +76,15 @@ input_ip_address:
         ; Display character (overwrite cursor)
         ; First move cursor back
         lda #$9d                ; Cursor left
-        jsr CHROUT
+        jsr text_out
         ; Print the character
         ldx zp_temp1
         dex
         lda IP_INPUT_BUF,x
-        jsr CHROUT
+        jsr text_out
         ; Print new cursor
         lda #$A0
-        jsr CHROUT
+        jsr text_out
         jmp .input_loop
 
 .input_backspace:
@@ -95,15 +95,15 @@ input_ip_address:
 
         ; Erase cursor, move back, erase char, show cursor
         lda #$9d                ; Left
-        jsr CHROUT
+        jsr text_out
         lda #' '                ; Erase cursor
-        jsr CHROUT
+        jsr text_out
         lda #$9d                ; Left
-        jsr CHROUT
+        jsr text_out
         lda #$9d                ; Left again
-        jsr CHROUT
+        jsr text_out
         lda #$A0                ; New cursor position
-        jsr CHROUT
+        jsr text_out
         jmp .input_loop
 
 .input_done:
@@ -114,9 +114,9 @@ input_ip_address:
 
         ; Erase cursor
         lda #$9d
-        jsr CHROUT
+        jsr text_out
         lda #' '
-        jsr CHROUT
+        jsr text_out
 
         ; Return length
         lda zp_temp1

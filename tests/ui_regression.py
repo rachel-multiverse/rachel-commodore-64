@@ -34,13 +34,13 @@ assert state[27:30]==[0,0,0], f'empty replacement allows phantom selection: {sta
 def row(screen,n):
  return ''.join(chr((c&127)+64 if (c&127)<32 else c&127) for c in screen[n*40:n*40+40])
 assert row(full,0)[12:23]=='RACHEL V1.0',row(full,0)
-assert len(set(full[40:79]))==1 and full[40]!=0, 'border is not continuous'
 for seat in range(8):
  assert f'P{seat+1}:' in row(full,2+seat//4), f'missing seat {seat+1}'
-assert row(full,17)[35:39]=='>2H ',row(full,17)
-assert all(c==32 for c in short[14*40+10:18*40]), 'stale cards after hand shrank'
-assert 'DRAW' not in row(short,10),row(short,10)
-assert 'YOU FINISHED LAST' in row(last,12),row(last,12)
-assert 'YOU WENT OUT' in row(out,12),row(out,12)
+# The cards are a picture now; tests/table_regression.py reads that.
+assert 'PICK UP 8' in row(full,6),row(full,6)
+assert 'PICK UP' not in row(short,6),row(short,6)
+assert '18 LEFT' in row(full,13),row(full,13)
+assert 'YOU FINISHED LAST' in row(last,14),row(last,14)
+assert 'YOU WENT OUT' in row(out,14),row(out,14)
 assert 'YOUR TURN' not in row(out,24),row(out,24)
-print('UI regression passed: layout, 32-card hand, stale clearing, keyboard, hand replacement/append, Ace suit and results')
+print('UI regression passed: layout, attack clearing, keyboard, hand replacement/append, Ace suit and results')

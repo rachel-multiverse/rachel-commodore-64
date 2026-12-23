@@ -462,10 +462,10 @@ show_winner:
 ; Keep rendering separate from the wait so the screen can be verified.
 draw_result:
         jsr redraw_game
-        ldy #12
+        ldy #14                 ; between the discard pile and the hand
         jsr screen_clear_row
         ldx #2
-        ldy #12
+        ldy #14
         jsr screen_goto
         lda WINNER_INDEX
         cmp zp_my_index

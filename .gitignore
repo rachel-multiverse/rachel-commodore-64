@@ -19,6 +19,7 @@ build/*.json
 build/e2e-output/
 
 build/ui-regression/
+build/table-regression/
 build/production-ui/
 
 build/reconnect-output/
@@ -27,3 +28,4 @@ build/reconnect-regression/
 build/lobby-regression/
 build/autoplay-regression/
 tests/__pycache__/
+tools/__pycache__/

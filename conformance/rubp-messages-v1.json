@@ -92,7 +92,7 @@
       "fields": {
         "currentPlayerIndex": "1",
         "direction": "1 (counter-clockwise)",
-        "topCard": "J♦ (0x4D)",
+        "topCard": "J♦ (0x4B)",
         "nominatedSuit": "0x02 (clubs)",
         "pendingDraws": "4",
         "pendingSkips": "1",
@@ -248,6 +248,143 @@
         "gameID": "0x0042"
       },
       "hex": "52414348010c0030ffff004200000000030000319ace800100310000000200020000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "hello_with_hair",
+      "type": "HELLO",
+      "type_code": "0x01",
+      "summary": "Client connection / slot claim, with a chosen portrait that has hair",
+      "fields": {
+        "playerName": "Alice",
+        "platformID": "0x0031 (iOS)",
+        "specVersion": "0x0001",
+        "sequence": "0x0021",
+        "playerID": "0xFFFF",
+        "gameID": "0x0042",
+        "reconnectToken": "0x0102030405060708",
+        "look": "headwear 16, eyewear 1, facialHair 0, skin 5, signature 2, hairStyle 6, hairColour 1 → c0 95 31"
+      },
+      "hex": "5241434801010021ffff004200000000416c6963650000000000000000000000003100010102030405060708000000000000000000c095310000000000000000"
+    },
+    {
+      "name": "hello_with_hair_colour_but_no_style",
+      "type": "HELLO",
+      "type_code": "0x01",
+      "summary": "Client connection / slot claim, with hair colour bits but hair style 0, which is no hair",
+      "fields": {
+        "playerName": "Alice",
+        "platformID": "0x0031 (iOS)",
+        "specVersion": "0x0001",
+        "sequence": "0x0021",
+        "playerID": "0xFFFF",
+        "gameID": "0x0042",
+        "reconnectToken": "0x0102030405060708",
+        "look": "headwear 6, eyewear 5, facialHair 2, skin 3, signature 5, hairStyle 0, hairColour 5 → 9a ce 85"
+      },
+      "hex": "5241434801010021ffff004200000000416c69636500000000000000000000000031000101020304050607080000000000000000009ace850000000000000000"
+    },
+    {
+      "name": "player_list_with_hair",
+      "type": "PLAYER_LIST",
+      "type_code": "0x0C",
+      "summary": "Host relays every lobby seat's platform and chosen portrait, hair included",
+      "fields": {
+        "playerCount": "3",
+        "players": [
+          {
+            "playerID": "0",
+            "platformID": "0x0031 (iOS)",
+            "look": "headwear 6, eyewear 5, facialHair 2, skin 3, signature 5, hairStyle 10, hairColour 6 → 9a ce d6"
+          },
+          {
+            "playerID": "1",
+            "platformID": "0x0031 (iOS)",
+            "look": "headwear 16, eyewear 1, facialHair 0, skin 5, signature 2, hairStyle 6, hairColour 1 → c0 95 31"
+          },
+          {
+            "playerID": "2",
+            "platformID": "0x0002 (C64)",
+            "look": "none"
+          }
+        ],
+        "sequence": "0x0030",
+        "playerID": "0xFFFF",
+        "gameID": "0x0042"
+      },
+      "hex": "52414348010c0030ffff004200000000030000319aced6010031c095310200020000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "turn_start_with_time_limit",
+      "type": "TURN_START",
+      "type_code": "0x08",
+      "summary": "Next active turn, with a 60-second limit",
+      "fields": {
+        "playerIndex": "1",
+        "turnNumber": "2",
+        "pendingDraws": "4",
+        "pendingSkips": "1",
+        "specVersion": "0x0001",
+        "stateHash": "0x0102030405060708",
+        "sequence": "0x0028",
+        "playerID": "0xFFFF",
+        "gameID": "0x0042",
+        "timeLimit": "60 seconds (0x003C)"
+      },
+      "hex": "5241434801080028ffff004200000000010000000204010100010102030405060708003c00000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "turn_start_away",
+      "type": "TURN_START",
+      "type_code": "0x08",
+      "summary": "An away seat's turn, carrying its grace before the host moves for it",
+      "fields": {
+        "playerIndex": "1",
+        "turnNumber": "2",
+        "pendingDraws": "4",
+        "pendingSkips": "1",
+        "specVersion": "0x0001",
+        "stateHash": "0x0102030405060708",
+        "sequence": "0x0028",
+        "playerID": "0xFFFF",
+        "gameID": "0x0042",
+        "timeLimit": "5 seconds (0x0005)"
+      },
+      "hex": "5241434801080028ffff004200000000010000000204010100010102030405060708000500000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "game_state_with_away",
+      "type": "GAME_STATE",
+      "type_code": "0x07",
+      "summary": "Public game state with seats 0 and 2 away",
+      "fields": {
+        "currentPlayerIndex": "1",
+        "direction": "1 (counter-clockwise)",
+        "topCard": "J♦ (0x4B)",
+        "nominatedSuit": "0x02 (clubs)",
+        "pendingDraws": "4",
+        "pendingSkips": "1",
+        "deckCount": "12",
+        "discardCount": "3",
+        "playerCardCounts": [
+          5,
+          1,
+          0
+        ],
+        "playerOutMask": "0x04",
+        "finishOrder": [
+          2
+        ],
+        "isGameOver": false,
+        "winnerIndex": "0xFF (none)",
+        "turnNumber": "7",
+        "specVersion": "0x0001",
+        "stateHash": "0xABCDEF0123456789",
+        "sequence": "0x0024",
+        "playerID": "0xFFFF",
+        "gameID": "0x0042",
+        "awayMask": "0b00000101 (seats 0 and 2)"
+      },
+      "hex": "5241434801070024ffff00420000000001014b0204010c050100000000000000ff00000007000103abcdef0123456789030402ffffffffffffff050000000000"
     }
   ]
 }

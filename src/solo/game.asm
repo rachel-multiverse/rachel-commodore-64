@@ -72,10 +72,10 @@ solo_run:
         jsr sk_new_game
         jsr screen_init
         jsr draw_game_screen
-        ldy #20
+        ldy #BAR_ROW
         jsr screen_clear_row
         ldx #1
-        ldy #20
+        ldy #BAR_ROW
         lda #<txt_solo_controls
         sta zp_ptr1
         lda #>txt_solo_controls
