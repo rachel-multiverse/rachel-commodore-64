@@ -123,8 +123,14 @@ lobby-test:
 
 .PHONY: lobby-test
 
+# A byte arriving just as we start to send must not turn receiving back on.
+serial-test:
+	python3 tests/serial_regression.py
+
+.PHONY: serial-test
+
 # Serial clients need spacing between server frames at 2400 baud.
 reconnect-userport-e2e:
-	RACHEL_E2E_TRANSPORT=userport RACHEL_E2E_WRITE_INTERVAL=300ms RACHEL_E2E_GAME_FRAMES=7000 RACHEL_E2E_OUTPUT=reconnect-userport-output python3 tests/reconnect_e2e.py
+	RACHEL_E2E_TRANSPORT=userport RACHEL_E2E_WRITE_INTERVAL=300ms RACHEL_E2E_GAME_FRAMES=16000 RACHEL_E2E_OUTPUT=reconnect-userport-output python3 tests/reconnect_e2e.py
 
 .PHONY: reconnect-userport-e2e

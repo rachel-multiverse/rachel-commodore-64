@@ -35,6 +35,7 @@ serial_rx_init:
         sta rx_ring_head
         sta rx_ring_tail
         sta rx_ring_lost
+        sta rx_held_off
 
         sei
         lda #<serial_rx_nmi
@@ -54,16 +55,27 @@ serial_rx_init:
 ; -----------------------------------------------------------------------------
 ; Stop taking receive interrupts, so the transmit path can hold the line
 ; without the handler chasing its own echo.
+;
+; Masking the interrupt is not enough. While the host is talking, the handler
+; is running nearly all the time, so a byte often arrives just as we mask. The
+; handler then finishes by unmasking, and every byte the host sends after that
+; holds up the one we are sending. The flag tells the handler to leave it off.
 ; Clobbers: A
 ; -----------------------------------------------------------------------------
 serial_rx_disable:
+        lda #1
+        sta rx_held_off         ; before the mask, so no gap is left between
         lda #$10                ; clear + FLAG
         sta CIA2_ICR
         lda CIA2_ICR
         rts
 
 serial_rx_enable:
-        lda CIA2_ICR            ; drop anything latched while we were sending
+        lda #0
+        sta rx_held_off
+; Let the next start bit interrupt us.
+serial_rx_arm:
+        lda CIA2_ICR            ; drop anything latched in the meantime
         lda #%10010000
         sta CIA2_ICR
         rts
@@ -108,10 +120,10 @@ serial_rx_nmi:
         inc rx_ring_lost        ; counted so a full ring is visible, not silent
 
 .rn_done:
-        lda CIA2_ICR            ; drop edges latched while the byte came in
-        lda #%10010000          ; set + FLAG
-        sta CIA2_ICR
-
+        lda rx_held_off
+        bne +                   ; we are about to send: stay masked
+        jsr serial_rx_arm
++
         pla
         tay
         pla
@@ -166,6 +178,7 @@ serial_rx_get_raw:
         clc
         rts
 
+rx_held_off:    !byte 0
 rx_ring_head:   !byte 0
 rx_ring_tail:   !byte 0
 rx_ring_lost:   !byte 0
