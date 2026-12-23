@@ -56,6 +56,10 @@ GAME_STATE_FRESH = $c307        ; A GAME_STATE arrived and is not yet acknowledg
 SEAT_FACE       = $c318         ; 8 bytes, an index into face_art
 SEAT_TAKEN      = $c320         ; 8 bytes
 
+; $C328-$C333 and $C33D belong to attack.asm.
+FINISH_ORDER    = $c334         ; 8 seats, in the order they went out
+FINISH_KNOWN    = $c33c         ; how many of those we were told
+
 ; Test builds only: one action per TURN_START, so autoplay cannot spam the host.
 AUTOPLAY_WAITING = $c308
 

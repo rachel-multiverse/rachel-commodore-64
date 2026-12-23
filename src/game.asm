@@ -23,6 +23,40 @@ HAND_WIDE       = 12            ; most cards that can show three columns
 HAND_ONE_ROW    = 17            ; most cards that fit in one row
 CARD_WIDTH      = 5
 
+; Move the cursor from hand_from, or mark the card under it. Redraws only the
+; cards that touch the old place or the new one.
+move_cursor:
+        inc hand_partial
+        jsr draw_hand
+        dec hand_partial
+        rts
+
+; Z set if the card at card_number touches the cursor position in A.
+.dh_touches:
+        cmp #HAND_ONE_ROW
+        bcc +
+        sbc #HAND_ONE_ROW       ; the row in front lines up with the one behind
++       sta hand_near
+        lda card_number
+        sec
+        sbc hand_near
+        ldy hand_first
+        beq .dt_reach
+        clc                     ; behind a card is behind the two to its left
+        adc #2
+        cmp #5
+        bcc .dt_yes
+        bcs .dt_no
+.dt_reach:
+        cmp #3                  ; a card is up to three strides wide
+        bcc .dt_yes
+.dt_no:
+        lda #1
+        rts
+.dt_yes:
+        lda #0
+        rts
+
 draw_hand:
         lda #0
         sta hand_first
@@ -68,6 +102,8 @@ draw_hand:
         lsr
         sta hand_left
 
+        lda hand_partial
+        bne .dh_no_right
         ; Felt on both sides, in case the last hand was wider.
         lda #HAND_ROW
         sta block_y
@@ -127,6 +163,16 @@ draw_card_row:
         lda hand_left
         sta card_column
 .cr_card:
+        lda hand_partial
+        beq .cr_wanted
+        lda zp_cursor_pos
+        jsr .dh_touches
+        beq .cr_wanted
+        lda hand_from
+        jsr .dh_touches
+        beq .cr_wanted
+        jmp .cr_next
+.cr_wanted:
         lda card_number
         clc
         adc hand_first
@@ -171,6 +217,7 @@ draw_card_row:
         lda card_x
         cmp card_columns
         bne .cr_column
+.cr_next:
         inc card_number
         lda card_number
         cmp hand_cards
@@ -420,6 +467,9 @@ draw_card_cell:
         ora #FELT_ON_CARD
         jmp put_tile
 
+hand_partial:   !byte 0         ; set while only the cursor moves
+hand_from:      !byte 0         ; where it was
+hand_near:      !byte 0
 hand_first:     !byte 0         ; index of this row's first card
 hand_cards:     !byte 0         ; cards in this row
 hand_stride:    !byte 0         ; columns between cards
@@ -710,30 +760,101 @@ draw_status:
         clc
         jsr screen_goto
 
-        ; Check whose turn
         lda zp_current_turn
         cmp zp_my_index
-        bne .not_my_turn
+        beq .st_mine
+        lda HIT_CARDS
+        bne .st_was_hit
+        lda #<txt_waiting_for
+        ldy #>txt_waiting_for
+        jsr .st_print
+        ldx zp_current_turn
+        jmp print_name
 
+.st_mine:
+        lda #0
+        sta HIT_CARDS           ; old news by our next turn
+        lda PENDING_DRAWS
+        bne .st_attacked
         lda #<txt_your_turn
+        ldy #>txt_your_turn
+        bne .st_print
+.st_attacked:
+        ; Whether we can answer it is for the host to say, so this only says
+        ; what has been asked of us.
+        ldx ATTACKER
+        cpx #NOBODY
+        beq .st_somebody
+        cpx zp_my_index
+        beq .st_came_back
+        jsr print_name
+        lda #<txt_wants
+        ldy #>txt_wants
+        bne .st_owed
+.st_somebody:
+        lda #<txt_attacked
+        ldy #>txt_attacked
+        bne .st_owed
+.st_came_back:
+        lda #<txt_came_back
+        ldy #>txt_came_back
+.st_owed:
+        jsr .st_print
+        lda PENDING_DRAWS
+        jmp print_digit
+
+.st_was_hit:
+        ldx HIT_BY
+        cpx #NOBODY
+        beq .st_picked_up
+        cpx zp_my_index
+        beq .st_picked_up
+        jsr print_name
+        lda #<txt_made_you
+        ldy #>txt_made_you
+        bne .st_hit_count
+.st_picked_up:
+        lda #<txt_picked_up
+        ldy #>txt_picked_up
+.st_hit_count:
+        jsr .st_print
+        lda HIT_CARDS
+        jmp print_digit
+
+.st_print:
         sta zp_ptr1
-        lda #>txt_your_turn
-        sta zp_ptr1+1
+        sty zp_ptr1+1
         jmp screen_print
 
-.not_my_turn:
-        lda #<txt_waiting_turn
-        sta zp_ptr1
-        lda #>txt_waiting_turn
-        sta zp_ptr1+1
-        jmp screen_print
+; Solo: it has just landed, and it is still our turn.
+draw_hit_status:
+        ldy #24
+        jsr screen_clear_row
+        ldx #1
+        ldy #24
+        jsr screen_goto
+        jmp .st_was_hit
 
 txt_your_turn:
         !text "YOUR TURN - SELECT AND PRESS P"
         !byte 0
-
-txt_waiting_turn:
-        !text "WAITING FOR OTHER PLAYERS..."
+txt_waiting_for:
+        !text "WAITING FOR "
+        !byte 0
+txt_wants:
+        !text " WANTS YOU TO PICK UP "
+        !byte 0
+txt_attacked:
+        !text "SOMEONE WANTS YOU TO PICK UP "
+        !byte 0
+txt_came_back:
+        !text "YOUR ATTACK CAME BACK! PICK UP "
+        !byte 0
+txt_made_you:
+        !text " MADE YOU PICK UP "
+        !byte 0
+txt_picked_up:
+        !text "YOU PICKED UP "
         !byte 0
 
 ; -----------------------------------------------------------------------------

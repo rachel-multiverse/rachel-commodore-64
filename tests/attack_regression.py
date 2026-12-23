@@ -100,9 +100,9 @@ fixture_start:
  sta from
  lda #>messages
  sta from+1
- lda #<$7000
+ lda #<$8000
  sta log
- lda #>$7000
+ lda #>$8000
  sta log+1
 next_message:
  lda from
@@ -139,9 +139,9 @@ messages_done:
  +patch solo_human_turn, solo_ai_turn
  +patch solo_ask_players, players
  +patch solo_show_result, nothing
- lda #<$4000
+ lda #<$5000
  sta log
- lda #>$4000
+ lda #>$5000
  sta log+1
  lda #0
  sta hits
@@ -151,7 +151,7 @@ play_again:
  jsr solo_run
  inc games
  lda log+1
- cmp #$60
+ cmp #$70
  bcc play_again
  ; The hit itself, one look at the border per clock tick.
  sei
@@ -170,14 +170,14 @@ border: lda $a2
  beq -
  lda $d020
  and #15
- sta $7800,x
+ sta $8800,x
  inx
  cpx #60
  bne border
  lda games
- sta $78fe
+ sta $88fe
  lda #$aa
- sta $78ff
+ sta $88ff
 halt: jmp halt
 
 always: lda #0
@@ -269,7 +269,7 @@ def main() -> None:
         {"action": "type_string", "text": "RUN\n", "hold_frames": 2, "settle_frames": 60},
         {"action": "run_frames", "frames": 6000},
     ] + [{"action": "memory_read", "addr": a, "len": 256}
-         for a in [0x7000, 0x7800, *range(0x4000, 0x6000, 256)]]))
+         for a in [0x8000, 0x8800, *range(0x5000, 0x7000, 256)]]))
     result = subprocess.run(
         [str(EMULATOR), "--headless", "--rom-dir",
          str(Path.home() / ".emu198x/roms/commodore-c64"), "--load", str(prg),

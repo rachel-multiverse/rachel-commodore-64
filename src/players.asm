@@ -254,40 +254,10 @@ player_seat: !byte 0
 player_x: !byte 0
 
 draw_player:
-        ldy SEAT_FACE,x
-        lda face_colours,y
-        sta .fc_ink
-        lda face_art_lo,y
-        sta .fc_from
-        lda face_art_hi,y
-        sta .fc_from+1
+        lda SEAT_FACE,x
         ldx player_x
-        lda #3
-        sta .fc_columns
-.fc_column:
         ldy #FACE_Y
-        jsr cell_at
-        lda #3
-        sta .fc_cells
-.fc_cell:
-        lda .fc_from
-        sta gfx_src
-        lda .fc_from+1
-        sta gfx_src+1
-        lda .fc_ink
-        sta gfx_ink
-        jsr put_cell
-        lda .fc_from
-        clc
-        adc #8
-        sta .fc_from
-        bcc +
-        inc .fc_from+1
-+       dec .fc_cells
-        bne .fc_cell
-        inx
-        dec .fc_columns
-        bne .fc_column
+        jsr draw_face
 
         ; How many cards they hold, on a card of its own.
         jsr small_clear
@@ -443,10 +413,88 @@ draw_player:
         ldy #FACE_Y+1
         jmp small_put
 .dc_units: !byte 0
+
+; A = face, X = column, Y = row
+draw_face:
+        sty .fc_row
+        tay
+        lda face_colours,y
+        sta .fc_ink
+        lda face_art_lo,y
+        sta .fc_from
+        lda face_art_hi,y
+        sta .fc_from+1
+        lda #3
+        sta .fc_columns
+.fc_column:
+        ldy .fc_row
+        jsr cell_at
+        lda #3
+        sta .fc_cells
+.fc_cell:
+        lda .fc_from
+        sta gfx_src
+        lda .fc_from+1
+        sta gfx_src+1
+        lda .fc_ink
+        sta gfx_ink
+        jsr put_cell
+        lda .fc_from
+        clc
+        adc #8
+        sta .fc_from
+        bcc +
+        inc .fc_from+1
++       dec .fc_cells
+        bne .fc_cell
+        inx
+        dec .fc_columns
+        bne .fc_column
+        rts
+.fc_row: !byte 0
 .fc_ink: !byte 0
 .fc_from: !byte 0, 0
 .fc_columns: !byte 0
 .fc_cells: !byte 0
+
+; X = seat. Print their name, up to nine letters. A name comes from the host, so
+; anything the screen could take for a command is left out.
+print_name:
+        jsr name_slot
+        ldy #0
+        lda (zp_ptr1),y
+        beq .pr_nameless
+.pr_letter:
+        cmp #$20
+        bcc .pr_odd
+        cmp #$5b
+        bcc .pr_print
+.pr_odd:
+        lda #'-'
+.pr_print:
+        jsr text_out
+        iny
+        cpy #NAME_SHOWN
+        beq .pr_done
+        lda (zp_ptr1),y
+        bne .pr_letter
+.pr_done:
+        rts
+.pr_nameless:
+        txa
+        pha
+        lda #<txt_player
+        sta zp_ptr1
+        lda #>txt_player
+        sta zp_ptr1+1
+        jsr screen_print
+        pla
+        clc
+        adc #'1'
+        jmp text_out
+txt_player:
+        !text "PLAYER "
+        !byte 0
 
 ; -----------------------------------------------------------------------------
 ; Small lettering, four dots to a letter. Clear small_work, add letters at a

@@ -61,20 +61,7 @@ start:
         ; Initialize screen (the table, clear, white text)
         jsr screen_init
 
-        ; Draw the game screen layout
         jsr draw_title
-        jsr draw_game_screen
-
-        ; Show "waiting" message in status area
-        ldx #1
-        ldy #24
-        clc
-        jsr screen_goto
-        lda #<txt_waiting
-        sta zp_ptr1
-        lda #>txt_waiting
-        sta zp_ptr1+1
-        jsr screen_print
 
         ; Re-enable interrupts
         cli
@@ -98,8 +85,10 @@ start:
 .st_online:
 }
 
-        ; Wait for keypress to start
+!if E2E_AUTOPLAY {
+        ; Test builds have no menu to choose from, so any key starts them.
         jsr input_wait_key
+}
 
         ; Get IP address from user
         jsr input_ip_address
@@ -142,6 +131,8 @@ start:
         !source "src/game.asm"
         !source "src/players.asm"
         !source "src/attack.asm"
+        !source "src/title.asm"
+        !source "src/results.asm"
         !source "src/connect.asm"
         !source "src/loop.asm"
         !source "src/reconnect.asm"
@@ -201,17 +192,13 @@ init_buffers:
 ; Out: A = 'S' for standalone, anything else for online.
 ; -----------------------------------------------------------------------------
 main_choose_mode:
-        ldy #24
-        jsr screen_clear_row
         ldx #1
         ldy #24
-        clc
-        jsr screen_goto
         lda #<txt_mode
         sta zp_ptr1
         lda #>txt_mode
         sta zp_ptr1+1
-        jsr screen_print
+        jsr screen_print_at
 .cm_wait:
         jsr GETIN
         beq .cm_wait
@@ -230,13 +217,5 @@ main_choose_mode:
         rts
 
 txt_mode:
-        !text "S = SOLO GAME   O = ONLINE"
-        !byte 0
-
-; =============================================================================
-; DATA
-; =============================================================================
-
-txt_waiting:
-        !text "PRESS ANY KEY TO CONNECT..."
+        !text "PRESS S OR O"
         !byte 0

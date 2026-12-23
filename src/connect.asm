@@ -20,18 +20,40 @@
 ; Returns: A = length of input (0 if cancelled)
 ; -----------------------------------------------------------------------------
 input_ip_address:
-        ; Position cursor on input line
-        ldx #1
-        ldy #22
-        clc
-        jsr screen_goto
-
-        ; Show prompt
+        ; Ask where the menu was, with a card to write on
+        jsr menu_clear
+        ldx #3
+        ldy #MENU_ROW-1
         lda #<txt_ip_prompt
         sta zp_ptr1
         lda #>txt_ip_prompt
         sta zp_ptr1+1
-        jsr screen_print
+        jsr screen_print_at
+        ldy #24
+        jsr screen_clear_row
+        ldx #1
+        ldy #24
+        lda #<txt_ip_help
+        sta zp_ptr1
+        lda #>txt_ip_help
+        sta zp_ptr1+1
+        jsr screen_print_at
+        lda #3
+        sta block_x
+        lda #MENU_ROW
+        sta block_y
+        lda #34
+        sta block_w
+        lda #3
+        sta block_h
+        jsr white_card
+        lda #COL_WHITE
+        sta text_paper
+        lda #COL_BLACK
+        jsr screen_set_color
+        ldx #4
+        ldy #MENU_ROW+1
+        jsr screen_goto
 
         ; Initialize input buffer
         lda #0
@@ -117,13 +139,17 @@ input_ip_address:
         jsr text_out
         lda #' '
         jsr text_out
+        jsr text_plain
 
         ; Return length
         lda zp_temp1
         rts
 
 txt_ip_prompt:
-        !text "HOST:PORT> "
+        !text "WHERE IS THE TABLE? HOST:PORT"
+        !byte 0
+txt_ip_help:
+        !text "TYPE IT AND PRESS RETURN"
         !byte 0
 
 ; -----------------------------------------------------------------------------

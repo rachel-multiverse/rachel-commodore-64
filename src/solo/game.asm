@@ -102,8 +102,15 @@ solo_run:
         lda SK_CURRENT_PLAYER
         bne .srun_next
         ; It landed on us. The table still shows how many and whose fault.
+        lda AT_BEFORE
+        sta HIT_CARDS
+        lda ATTACKER
+        sta HIT_BY
+        jsr draw_hit_status
         jsr hit_start
         jsr hit_wait
+        jsr delay_250ms         ; long enough to read who it was
+        jsr delay_250ms
         jmp .srun_next
 
 .srun_choose:
@@ -131,7 +138,6 @@ solo_run:
         bcc .srun_turn
 
         jsr solo_publish
-        jsr redraw_game
         jmp solo_show_result
 
 ; -----------------------------------------------------------------------------
@@ -171,6 +177,8 @@ solo_human_turn:
         bne .shum_wait
 
 .shum_right:
+        lda zp_cursor_pos
+        sta hand_from
         inc zp_cursor_pos
         lda zp_cursor_pos
         cmp zp_hand_count
@@ -179,6 +187,8 @@ solo_human_turn:
         sta zp_cursor_pos
         beq .shum_redraw
 .shum_left:
+        lda zp_cursor_pos
+        sta hand_from
         dec zp_cursor_pos
         bpl .shum_redraw
         lda zp_hand_count
@@ -186,7 +196,7 @@ solo_human_turn:
         sbc #1
         sta zp_cursor_pos
 .shum_redraw:
-        jsr draw_hand
+        jsr move_cursor
         jmp .shum_wait
 
 .shum_play:

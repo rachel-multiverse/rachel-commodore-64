@@ -31,3 +31,4 @@ tests/__pycache__/
 tools/__pycache__/
 build/serial-regression/
 build/attack-regression/
+build/cursor-regression/

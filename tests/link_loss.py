@@ -85,16 +85,13 @@ def main() -> None:
     session = ROOT / "build/link-loss.json"
     # The client is a BASIC-stub PRG, so it starts with RUN. Then the menu
     # wants a mode - O for online, since S would play a solo game that never
-    # touches the network - and the prompt after it wants any key before the
-    # address. Skipping that key costs the first character of the address.
+    # touches the network - and the address goes straight after it.
     session.write_text(json.dumps([
         {"action": "run_frames", "frames": 200},
         {"action": "type_string", "text": "RUN\n", "hold_frames": 2,
          "settle_frames": 40},
         {"action": "run_frames", "frames": 120},
         {"action": "press_key", "key": "O", "hold_frames": 3},
-        {"action": "run_frames", "frames": 60},
-        {"action": "press_key", "key": "Space", "hold_frames": 3},
         {"action": "run_frames", "frames": 60},
         {"action": "type_string", "text": f"127.0.0.1:{port}\n",
          "hold_frames": 2, "settle_frames": 40},
