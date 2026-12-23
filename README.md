@@ -43,6 +43,7 @@ make test          # Build and verify both real-hardware transport contracts
 make conformance   # Run RUBP codec checks under Emu198x
 make ui-test       # Check rendering, keyboard actions, Ace prompts and results
 make table-test    # Read the drawn cards back out of the picture
+make attack-test   # Check who is blamed for a stack, and the flash when one lands
 make serial-test   # Check receiving stays off while we send over the modem
 make production-ui-test # Exercise the real menu and solo keyboard controls
 make solo-selftest # Play 16 complete solo games under Emu198x, 2-8 seats
@@ -153,6 +154,7 @@ src/
   input.asm     - Keyboard input handling
   game.asm      - Game state management
   players.asm   - Faces, names and card counts
+  attack.asm    - Who sent a stack, and the hit when it lands
 
 build/
   rachel.prg    - Compiled C64 program

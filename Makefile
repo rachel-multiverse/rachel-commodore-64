@@ -123,6 +123,12 @@ lobby-test:
 
 .PHONY: lobby-test
 
+# Who gets the blame for a stack, online and solo, and what a hit does.
+attack-test:
+	python3 tests/attack_regression.py
+
+.PHONY: attack-test
+
 # A byte arriving just as we start to send must not turn receiving back on.
 serial-test:
 	python3 tests/serial_regression.py

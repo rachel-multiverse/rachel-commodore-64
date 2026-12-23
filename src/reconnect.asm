@@ -221,6 +221,7 @@ reconnect_attempt:
         bne .ra_next
 .ra_state:
         jsr rubp_parse_game_state
+        jsr attack_state
         lda #2
         sta rc_stage
         bne .ra_next

@@ -408,14 +408,17 @@ draw_player:
         ldx player_x
         ldy #FACE_Y+3
         jsr small_put
+        ; Red for whoever sent the stack that is waiting, yellow for whose turn
+        ; it is. No wider than the face and the card unless the name is.
+        ldx #COL_WHITE*16+COL_RED
         lda player_seat
+        cmp ATTACKER
+        beq +
+        ldx #COL_BLACK*16+COL_YELLOW
         cmp zp_current_turn
         beq +
         rts
-+       ; Their turn: light up the name, no wider than the face and the card
-        ; unless the name is.
-        lda #COL_BLACK*16+COL_YELLOW
-        sta gfx_ink
++       stx gfx_ink
         ldx player_seat
         jsr name_slot
         ldy #0
