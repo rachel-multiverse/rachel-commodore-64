@@ -40,7 +40,7 @@ test_start:
         lda #8
         sta PENDING_DRAWS
         jsr redraw_game
-        lda #$40
+        lda #$70
         jsr capture
         ; Shrinking hand, resolved attack and removed nomination must erase.
         lda #2
@@ -49,7 +49,7 @@ test_start:
         sta zp_cursor_pos
         sta PENDING_DRAWS
         jsr redraw_game
-        lda #$44
+        lda #$74
         jsr capture
         ; Real GETIN path must retain the key while checking whose turn it is.
         lda #$1d
@@ -101,12 +101,22 @@ test_start:
         lda #0
         sta WINNER_INDEX
         jsr draw_result
-        lda #$48
+        lda #$78
         jsr capture
         lda #1
         sta WINNER_INDEX
+        lda #3
+        sta FINISH_ORDER
+        lda #0
+        sta FINISH_ORDER+1
+        lda #2
+        sta FINISH_KNOWN
+        lda #' '
+        jsr key                 ; pressed too soon: must not count
         jsr draw_result
-        lda #$4c
+        lda $c6
+        sta $c40e
+        lda #$7c
         jsr capture
         lda #1
         sta transport_link_down

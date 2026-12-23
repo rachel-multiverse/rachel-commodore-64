@@ -133,7 +133,7 @@ values=reads[0]
 assert reads[1:3]==[[len(cases)+3],[len(cases)+6]], ('retry count',reads[1:3])
 assert reads[3]==[0]*8, 'menu did not discard old session token'
 menu=''.join(chr(c+64 if c<32 else c) for c in reads[4])
-assert 'S = SOLO GAME' in menu, menu
+assert 'PRESS S OR O' in menu, menu
 assert values[31]==0xaa,values
 for i,(name,_,expected) in enumerate(cases):
  assert values[i*2]==expected,(name,values)

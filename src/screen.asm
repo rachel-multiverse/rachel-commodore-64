@@ -116,29 +116,6 @@ screen_repeat_char:
 ; =============================================================================
 
 ; -----------------------------------------------------------------------------
-; Draw the title, for the menu (centered at row 0)
-; -----------------------------------------------------------------------------
-draw_title:
-        ldx #12                 ; Column (center "RACHEL V1.0")
-        ldy #0                  ; Row 0
-        clc
-        jsr screen_goto
-
-        ldx #0
--
-        lda txt_title,x
-        beq +
-        jsr text_out
-        inx
-        bne -
-+
-        rts
-
-txt_title:
-        !text "RACHEL V1.0"
-        !byte 0
-
-; -----------------------------------------------------------------------------
 ; Draw the part of the table that stays put: the keys
 ; -----------------------------------------------------------------------------
 draw_game_screen:

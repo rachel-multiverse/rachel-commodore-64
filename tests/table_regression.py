@@ -163,7 +163,7 @@ next_scene:
  sta zp_ptr2
  lda #$e0
  sta zp_ptr1+1
- lda #$40
+ lda #$70
  sta zp_ptr2+1
  ldx #32
  ldy #0
@@ -194,7 +194,7 @@ prg=bytearray((OUT/'test.prg').read_bytes());prg[17:20]=bytes([0x4c,entry&255,en
 key=lambda t:{'action':'type_string','text':t,'hold_frames':2,'settle_frames':70}
 script=[{'action':'run_frames','frames':200},key('RUN\n')]
 order=[(i,True) for i in range(len(scenes))]+[(i,False) for i in list(range(len(scenes)))[::-1]+[9,0,8,2]]
-pages=[(0x4000+k*256,256) for k in range(29)]+[(0xcc00+k*256,256) for k in range(4)]+[(0x6fff,1)]
+pages=[(0x7000+k*256,256) for k in range(29)]+[(0xcc00+k*256,256) for k in range(4)]+[(0x6fff,1)]
 for i,clean in order:
  if clean:script.append(key('c'))
  script.append(key(chr(ord('d')+i)))

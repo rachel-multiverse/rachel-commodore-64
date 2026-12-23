@@ -1,7 +1,7 @@
 import json,os,subprocess
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];out=root/'build/production-ui';out.mkdir(exist_ok=True)
-script=[{'action':'run_frames','frames':200},{'action':'type_string','text':'RUN\n','hold_frames':2,'settle_frames':40},{'action':'run_frames','frames':30},{'action':'memory_read','addr':0x400,'len':40},{'action':'type_string','text':'s','hold_frames':2,'settle_frames':30},{'action':'type_string','text':'8','hold_frames':2,'settle_frames':400}]
+script=[{'action':'run_frames','frames':200},{'action':'type_string','text':'RUN\n','hold_frames':2,'settle_frames':40},{'action':'run_frames','frames':30},{'action':'memory_read','addr':0x798,'len':40},{'action':'type_string','text':'s','hold_frames':2,'settle_frames':30},{'action':'type_string','text':'8','hold_frames':2,'settle_frames':400}]
 script += [{'action':'memory_read','addr':0x19,'len':1},{'action':'press_key','key':'Right','hold_frames':2},{'action':'run_frames','frames':10},{'action':'memory_read','addr':0x19,'len':1}]
 script += [{'action':'memory_read','addr':a,'len':n} for a,n in [(0xc319,7),(0xc200,128)]]
 script += [{'action':'memory_read','addr':a,'len':256} for a in range(0x400,0x800,256)]

@@ -256,6 +256,8 @@ check_input:
 .ci_right:
         lda zp_hand_count
         beq .ci_done
+        lda zp_cursor_pos
+        sta hand_from
         ; Move cursor right
         inc zp_cursor_pos
         lda zp_cursor_pos
@@ -268,6 +270,8 @@ check_input:
 .ci_left:
         lda zp_hand_count
         beq .ci_done
+        lda zp_cursor_pos
+        sta hand_from
         ; Move cursor left
         dec zp_cursor_pos
         bpl .ci_update_hand
@@ -282,12 +286,13 @@ check_input:
         beq .ci_done
         ; Toggle selection of current card
         ldx zp_cursor_pos
+        stx hand_from
         lda #1
         eor SELECTED_CARDS,x
         sta SELECTED_CARDS,x
 
 .ci_update_hand:
-        jsr draw_hand
+        jsr move_cursor
         rts
 
 .ci_play:
@@ -469,54 +474,10 @@ txt_nominate_suit:
 ; Show winner screen
 ; -----------------------------------------------------------------------------
 show_winner:
+        jsr result_pause
         jsr draw_result
         jsr input_wait_key
         jmp start
-
-; PLAYER_WON's legacy WinnerIndex is the surviving player, who LOST.
-; Keep rendering separate from the wait so the screen can be verified.
-draw_result:
-        jsr redraw_game
-        ldy #14                 ; between the discard pile and the hand
-        jsr screen_clear_row
-        ldx #2
-        ldy #14
-        jsr screen_goto
-        lda WINNER_INDEX
-        cmp zp_my_index
-        beq .result_last
-        lda #<txt_you_out
-        sta zp_ptr1
-        lda #>txt_you_out
-        sta zp_ptr1+1
-        jmp .result_print
-.result_last:
-        lda #<txt_you_last
-        sta zp_ptr1
-        lda #>txt_you_last
-        sta zp_ptr1+1
-.result_print:
-        jsr screen_print
-        ldy #24
-        jsr screen_clear_row
-        ldx #1
-        ldy #24
-        jsr screen_goto
-        lda #<txt_result_key
-        sta zp_ptr1
-        lda #>txt_result_key
-        sta zp_ptr1+1
-        jmp screen_print
-
-txt_you_out:
-        !text "GAME OVER - YOU WENT OUT"
-        !byte 0
-txt_you_last:
-        !text "GAME OVER - YOU FINISHED LAST"
-        !byte 0
-txt_result_key:
-        !text "PRESS A KEY FOR THE MENU"
-        !byte 0
 
 ; -----------------------------------------------------------------------------
 ; Show error message from server

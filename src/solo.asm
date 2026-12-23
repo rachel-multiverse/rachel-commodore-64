@@ -52,13 +52,53 @@ solo_seed_from_machine:
 ; Out: A = seat count. Clobbers: A, X, Y.
 ; -----------------------------------------------------------------------------
 solo_ask_players:
-        lda #$93                ; clear screen
-        jsr text_out
-        ldx #4
-        ldy #10
+        jsr menu_clear
+        ldx #9
+        ldy #MENU_ROW-1
         lda #<txt_solo_players
         sta zp_ptr1
         lda #>txt_solo_players
+        sta zp_ptr1+1
+        jsr screen_print_at
+        lda #0
+.sask_card:                     ; a card for each answer
+        sta title_nth
+        asl
+        asl
+        adc title_nth
+        adc #3
+        sta block_x
+        lda #MENU_ROW
+        sta block_y
+        lda #3
+        sta block_w
+        sta block_h
+        jsr white_card
+        lda #COL_WHITE
+        sta text_paper
+        lda #COL_BLACK
+        jsr screen_set_color
+        ldx block_x
+        inx
+        ldy #MENU_ROW+1
+        jsr screen_goto
+        lda title_nth
+        clc
+        adc #'2'
+        jsr text_out
+        jsr text_plain
+        lda title_nth
+        clc
+        adc #1
+        cmp #7
+        bne .sask_card
+        ldy #24
+        jsr screen_clear_row
+        ldx #1
+        ldy #24
+        lda #<txt_solo_help
+        sta zp_ptr1
+        lda #>txt_solo_help
         sta zp_ptr1+1
         jsr screen_print_at
 .sask_wait:
@@ -67,9 +107,6 @@ solo_ask_players:
         bcc .sask_wait
         cmp #'9'                ; one past '8'
         bcs .sask_wait
-        pha
-        jsr text_out
-        pla
         sec
         sbc #'0'
         rts
@@ -90,18 +127,20 @@ solo_show_result:
         ldx #0
 .sres_found:
         stx WINNER_INDEX
+        ldx #MAX_PLAYERS-1
+-       lda SK_FINISH_ORDER,x
+        sta FINISH_ORDER,x
+        dex
+        bpl -
+        lda SK_FINISH_COUNT
+        sta FINISH_KNOWN
+        jsr result_pause
         jsr draw_result
         jmp input_wait_key
 
 txt_solo_players:
-        !text "PLAYERS AT THE TABLE (2-8)? "
+        !text "HOW MANY AT THE TABLE?"
         !byte 0
-txt_solo_over:
-        !text "GAME OVER - "
-        !byte 0
-txt_solo_won:
-        !text "YOU WENT OUT. PRESS A KEY."
-        !byte 0
-txt_solo_lost:
-        !text "YOU FINISHED LAST. PRESS A KEY."
+txt_solo_help:
+        !text "PRESS 2 TO 8"
         !byte 0

@@ -431,6 +431,23 @@ rubp_parse_game_state:
         lda SERIAL_RX_BUF+PAYLOAD_START+16
         sta WINNER_INDEX
 
+        ; Who has gone out, in order (Flags bit 1, payload+34 to +41)
+        lda SERIAL_RX_BUF+PAYLOAD_START+23
+        and #$02
+        beq .gs_no_order
+        ldx #0
+.gs_copy_order:
+        lda SERIAL_RX_BUF+PAYLOAD_START+34,x
+        cmp #MAX_PLAYERS
+        bcs .gs_order_done      ; $FF fills the rest
+        sta FINISH_ORDER,x
+        inx
+        cpx #MAX_PLAYERS
+        bne .gs_copy_order
+.gs_order_done:
+        stx FINISH_KNOWN
+.gs_no_order:
+
         ; Capture the state hash if present (Flags bit0 at payload+23, hash at
         ; payload+24..31). We echo it back as ObservedStateHash when we act.
         lda SERIAL_RX_BUF+PAYLOAD_START+23

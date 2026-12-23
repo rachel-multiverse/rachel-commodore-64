@@ -123,6 +123,12 @@ lobby-test:
 
 .PHONY: lobby-test
 
+# Moving the cursor must leave the same picture as dealing the hand afresh.
+cursor-test:
+	python3 tests/cursor_regression.py
+
+.PHONY: cursor-test
+
 # Who gets the blame for a stack, online and solo, and what a hit does.
 attack-test:
 	python3 tests/attack_regression.py

@@ -14,7 +14,7 @@ data=bytearray((OUT/'test.prg').read_bytes())
 data[17:20]=bytes([0x4c,entry&255,entry>>8])
 (OUT/'test.prg').write_bytes(data)
 script=[{'action':'run_frames','frames':200},{'action':'type_string','text':'RUN\n','hold_frames':2,'settle_frames':40},{'action':'run_frames','frames':300}]
-script += [{'action':'memory_read','addr':a,'len':n} for a,n in [(0xc400,32)]+[(a,256) for a in range(0x4000,0x5000,256)]]
+script += [{'action':'memory_read','addr':a,'len':n} for a,n in [(0xc400,32)]+[(a,256) for a in range(0x7000,0x8000,256)]]
 (OUT/'session.json').write_text(json.dumps(script))
 r=subprocess.run([str(EMU/'target/release/emu198x-c64'),'--headless','--rom-dir',str(Path.home()/'.emu198x/roms/commodore-c64'),'--load',str(OUT/'test.prg'),'--script',str(OUT/'session.json'),'--screenshot',str(OUT/'final.png')],capture_output=True,text=True,timeout=120)
 (OUT/'emulator.json').write_text(r.stdout+r.stderr)
@@ -37,7 +37,15 @@ def row(screen,n):
 assert 'PICK UP 8' in row(full,7),row(full,7)
 assert 'PICK UP' not in row(short,7),row(short,7)
 assert '18 LEFT' in row(full,13),row(full,13)
-assert 'YOU FINISHED LAST' in row(last,14),row(last,14)
-assert 'YOU WENT OUT' in row(out,14),row(out,14)
+def places(screen):
+ return [part for y in range(5,21) for part in (row(screen,y)[:20],row(screen,y)[20:]) if 'LAST' in part or 'YOU' in part]
+assert any('LAST' in p and 'YOU' in p for p in places(last)),places(last)
+assert not any('LAST' in p and 'YOU' in p for p in places(out)) and any('LAST' in p for p in places(out)),places(out)
+assert '1ST' in row(out,6)[:20] and 'PLAYER 4' in row(out,6)[:20],row(out,6)
+assert '2ND' in row(out,10)[:20] and 'YOU' in row(out,10)[:20],row(out,10)
+assert '3RD' not in row(out,14)[:20] and 'PLAYER 3' in row(out,14)[:20],row(out,14)
+assert 'LAST' in row(out,18)[20:] and 'PLAYER 2' in row(out,18)[20:],row(out,18)
+assert state[14]==0,'an early key would skip the results'
+assert 'PRESS A KEY' in row(out,24),row(out,24)
 assert 'YOUR TURN' not in row(out,24),row(out,24)
 print('UI regression passed: layout, attack clearing, keyboard, hand replacement/append, Ace suit and results')

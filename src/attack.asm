@@ -21,6 +21,10 @@ AT_END_TURN     = $c32e         ; the latest TURN_END's turn
 AT_END_SEAT     = $c330
 AT_END_KIND     = $c331         ; 0 once it has been used
 
+AT_FROM         = $c33d         ; who was to blame before the latest state
+HIT_BY          = $c332         ; who last made us pick up, or NOBODY
+HIT_CARDS       = $c333         ; and how many; 0 once it is old news
+
 KIND_PLAY       = 1
 KIND_DRAW       = 2
 
@@ -31,6 +35,7 @@ attack_reset:
         sta AT_WAITING
         sta AT_FOLLOWS
         sta AT_END_KIND
+        sta HIT_CARDS
         rts
 
 ; -----------------------------------------------------------------------------
@@ -45,6 +50,8 @@ attack_state:
         cpy AT_TURN+1
         beq .as_resolve         ; the same turn again, for a resync
 .as_new:
+        lda ATTACKER
+        sta AT_FROM
         lda AT_WAITING
         sta AT_BEFORE
         lda PENDING_DRAWS
@@ -119,6 +126,10 @@ attack_resolve:
         lda AT_END_SEAT
         cmp zp_my_index
         bne .ar_done
+        lda AT_BEFORE
+        sta HIT_CARDS
+        lda AT_FROM
+        sta HIT_BY
         jmp hit_start
 
 ; -----------------------------------------------------------------------------
