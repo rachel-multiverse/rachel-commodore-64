@@ -21,19 +21,19 @@ deck52=[s<<6|r for r in range(2,15) for s in range(4)]
 NAMES=[('C64 PLAYER','C64 PLAYE','PLAYER'),('Cassius','CASSIUS','CASSIUS'),('The Scribe','SCRIBE','SCRIBE'),('Guest Bartholomew','GUEST BAR','PLAYER'),
  ('','P5','PLAYER'),('Ashworth','ASHWORTH','ASHWORTH'),('dotty','DOTTY','PLAYER'),('Jo','JO','PLAYER')]
 COLOUR=dict(BLACK=0,WHITE=1,CYAN=3,YELLOW=7,LIGHT_RED=10,LIGHT_GREEN=13,LIGHT_BLUE=14,LIGHT_GREY=15)
-def scene(name,n,cursor=0,picked=(),top=0x4b,nominated=255,draws=0,left=20,start=0,me=0,turn=0,counts=(5,5,0,0,0,0,0,0)):
+def scene(name,n,cursor=0,picked=(),top=0x4b,nominated=255,draws=0,left=20,start=0,me=0,turn=0,attacker=255,counts=(5,5,0,0,0,0,0,0)):
  hand=[deck52[(start+7*i)%52] for i in range(n)]
- return dict(name=name,hand=hand,cursor=cursor,picked=picked,top=top,nominated=nominated,draws=draws,left=left,me=me,turn=turn,counts=counts)
+ return dict(name=name,hand=hand,cursor=cursor,picked=picked,top=top,nominated=nominated,draws=draws,left=left,me=me,turn=turn,attacker=attacker,counts=counts)
 scenes=[scene('one',1),scene('first',7,turn=7,counts=(7,1,2,3,4,10,32,9)),scene('middle',9,4,(4,6),nominated=0,start=3,me=3,turn=1,counts=(8,8,8,9,0,8,0,0)),
- scene('next-to-last',12,10,(11,),draws=5,left=9,me=5,turn=3,counts=(12,11,10,1,2,12,3,4)),scene('last-wide',12,11,nominated=3,top=0xce),
+ scene('next-to-last',12,10,(11,),draws=5,left=9,me=5,turn=3,attacker=1,counts=(12,11,10,1,2,12,3,4)),scene('last-wide',12,11,nominated=3,top=0xce),
  scene('narrow',13,5,(5,),start=5,me=1,turn=2,counts=(3,13,3,0,0,0,0,0)),scene('narrow-full',17,16,(0,16),draws=10,left=1,start=2),
  scene('two-rows',18,17,start=1),scene('two-rows-back',25,3,(3,20),nominated=1),
- scene('most',32,31,(31,),draws=15,left=0,me=7,turn=4,counts=(1,1,1,1,1,1,1,32)),scene('front-first',32,17,start=9),
+ scene('most',32,31,(31,),draws=15,left=0,me=7,turn=4,attacker=3,counts=(1,1,1,1,1,1,1,32)),scene('front-first',32,17,start=9),
  scene('out',0,left=33,nominated=2,turn=2,counts=(0,0,4,0,0,0,0,0))]
 data=''
 for s in scenes:
  row=[len(s['hand']),s['cursor'],s['top'],s['nominated'],s['draws'],s['left']]+(s['hand']+[0]*32)[:32]+[int(i in s['picked']) for i in range(32)]
- row+=[s['me'],s['turn'],*s['counts'],*[int(c>0 or s['name']=='out' and i<4) for i,c in enumerate(s['counts'])]]
+ row+=[s['me'],s['turn'],s['attacker'],*s['counts'],*[int(c>0 or s['name']=='out' and i<4) for i,c in enumerate(s['counts'])]]
  data+=' !byte '+','.join(map(str,row))+'\n'
 source='''!source "src/main.asm"
 * = $9000
@@ -84,7 +84,7 @@ next_scene:
  bmi +
  lda zp_ptr2
  clc
- adc #88
+ adc #89
  sta zp_ptr2
  bcc -
  inc zp_ptr2+1
@@ -127,6 +127,9 @@ next_scene:
  iny
  lda (zp_ptr2),y
  sta zp_current_turn
+ iny
+ lda (zp_ptr2),y
+ sta ATTACKER
  iny
  ldx #0
 - lda (zp_ptr2),y
@@ -265,8 +268,9 @@ def check(s,p):
   else:
    for c,bits in enumerate(small('OUT',1,2)):expect(x+3+c,2,bits,0x15,'OUT')
   label=small(name,12 if name=='P5' else max(0,16-2*len(name)),5)
-  wide=(5 if len(name)==9 else 4) if i==s['turn'] else 0
-  for c,bits in enumerate(label):expect(x+c,4,bits,0x07 if c<wide else 0x15,f'name {name}')
+  wide=(5 if len(name)==9 else 4) if i in (s['turn'],s['attacker']) else 0
+  mark=0x12 if i==s['attacker'] else 0x07
+  for c,bits in enumerate(label):expect(x+c,4,bits,mark if c<wide else 0x15,f'name {name}')
   used|={x+c for c in range(5)}
  for x in set(range(40))-used:
   for y in range(5):

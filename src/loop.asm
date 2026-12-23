@@ -147,6 +147,9 @@ check_network:
         cmp #MSG_PLAYER_NAME
         beq .cn_player_name
 
+        cmp #MSG_TURN_END
+        beq .cn_turn_end
+
         ; Unknown message - ignore
 .cn_done:
         rts
@@ -155,8 +158,13 @@ check_network:
         jsr rubp_parse_player_name
         jmp gl_want_redraw
 
+.cn_turn_end:
+        jsr attack_turn_end
+        jmp gl_want_redraw
+
 .cn_game_state:
         jsr rubp_parse_game_state
+        jsr attack_state
         jmp gl_want_redraw
 
 .cn_card_drawn:

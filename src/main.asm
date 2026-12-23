@@ -52,6 +52,7 @@ start:
 
         ; Initialize all buffers
         jsr init_buffers
+        jsr hit_init
 
         ; Prefer a detected Ultimate command interface; otherwise initialize
         ; the physical user-port modem transport.
@@ -140,6 +141,7 @@ start:
         !source "src/rubp.asm"
         !source "src/game.asm"
         !source "src/players.asm"
+        !source "src/attack.asm"
         !source "src/connect.asm"
         !source "src/loop.asm"
         !source "src/reconnect.asm"
@@ -169,6 +171,8 @@ init_buffers:
         sta $c300,x
         inx
         bne .clear_game         ; Clears both full pages
+        jsr attack_reset
+        lda #0
 
         ; Initialize zero page buffer pointers
         sta zp_rx_head

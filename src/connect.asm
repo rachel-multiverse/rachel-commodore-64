@@ -282,6 +282,7 @@ wait_for_game:
 .wfg_game_state:
         ; Parse game state
         jsr rubp_parse_game_state
+        jsr attack_state
 
         ; Update state
         lda #CONN_PLAYING

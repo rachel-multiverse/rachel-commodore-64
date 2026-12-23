@@ -89,10 +89,21 @@ solo_run:
         jsr solo_publish
         jsr redraw_game
 
+        lda SK_PENDING_DRAWS
+        sta AT_BEFORE
         jsr sk_begin_turn
         cmp #SK_TURN_NEEDS_INPUT
         beq .srun_choose
         ; Skipped or drew: nothing to choose, the turn simply ends.
+        cmp #SK_TURN_DREW
+        bne .srun_next
+        lda AT_BEFORE
+        beq .srun_next
+        lda SK_CURRENT_PLAYER
+        bne .srun_next
+        ; It landed on us. The table still shows how many and whose fault.
+        jsr hit_start
+        jsr hit_wait
         jmp .srun_next
 
 .srun_choose:
@@ -104,6 +115,17 @@ solo_run:
         jsr solo_human_turn
 
 .srun_next:
+        ; Whoever made the stack bigger is to blame for it.
+        ldx #NOBODY
+        lda SK_PENDING_DRAWS
+        beq .srun_blame
+        ldx ATTACKER
+        cmp AT_BEFORE
+        beq .srun_blame
+        bcc .srun_blame
+        ldx SK_CURRENT_PLAYER
+.srun_blame:
+        stx ATTACKER
         jsr sk_end_turn
         jsr sk_game_over
         bcc .srun_turn
