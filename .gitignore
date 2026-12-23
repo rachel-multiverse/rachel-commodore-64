@@ -29,3 +29,4 @@ build/lobby-regression/
 build/autoplay-regression/
 tests/__pycache__/
 tools/__pycache__/
+build/serial-regression/

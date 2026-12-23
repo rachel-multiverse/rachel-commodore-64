@@ -43,6 +43,7 @@ make test          # Build and verify both real-hardware transport contracts
 make conformance   # Run RUBP codec checks under Emu198x
 make ui-test       # Check rendering, keyboard actions, Ace prompts and results
 make table-test    # Read the drawn cards back out of the picture
+make serial-test   # Check receiving stays off while we send over the modem
 make production-ui-test # Exercise the real menu and solo keyboard controls
 make solo-selftest # Play 16 complete solo games under Emu198x, 2-8 seats
 make e2e-full-game # Play a networked game against the Go server

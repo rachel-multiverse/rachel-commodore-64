@@ -10,7 +10,7 @@ os.environ['RACHEL_E2E_CLIENT_PORT'] = str(listener.getsockname()[1])
 import full_game_e2e as game
 stop = threading.Event()
 errors = []
-checks = {'drops':0, 'restored':0, 'connections':0}
+checks = {'drops':0, 'restored':0, 'connections':0, 'moves_after':0}
 
 def proxy():
     token = None
@@ -49,6 +49,9 @@ def proxy():
                             else:
                                 assert received_token==token, 'token changed on retry'
                                 assert frame[10:12]==game_id, 'retry changed game'
+                        # PLAY_CARD or DRAW_CARD, once both drops are behind us.
+                        if source is client and kind in (4,5) and checks['restored']==2:
+                            checks['moves_after']+=1
                         if source is upstream:
                             if kind==2:
                                 if seat is None:
@@ -96,6 +99,9 @@ assert not errors, errors
 if failure is not None:
     raise RuntimeError(f'{failure}; proxy checks: {checks}') from failure
 assert checks['drops']==2 and checks['restored']==2, checks
+# The server's AI finishes a game for a player who has gone, so a finished game
+# alone does not show that the C64 came back.
+assert checks['moves_after']>0, f'the C64 never played again after reconnecting: {checks}'
 log=(game.OUTPUT/'server.log').read_text()
 assert log.count('reclaimed player')>=2, 'server did not record both reclaims'
 print('Reconnect passed: two dropped connections, same token/game/seat/hand, game completed')
